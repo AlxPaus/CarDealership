@@ -1,4 +1,4 @@
-package org.example;
+package ru.paus;
 
 import org.junit.jupiter.api.Test;
 
