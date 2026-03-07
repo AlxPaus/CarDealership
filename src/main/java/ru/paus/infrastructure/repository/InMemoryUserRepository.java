@@ -10,9 +10,6 @@ public class InMemoryUserRepository implements UserRepository {
 
     @Override
     public void updateUser(User user) {
-        if (user.getId() == null) {
-            user.setId(UUID.randomUUID());
-        }
         storage.put(user.getId(),user);
     }
 

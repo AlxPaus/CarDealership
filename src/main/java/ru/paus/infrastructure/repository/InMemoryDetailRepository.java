@@ -10,9 +10,6 @@ public class InMemoryDetailRepository implements DetailRepository {
 
     @Override
     public void add(Detail detail) {
-        if (detail.getId() == null) {
-            detail.setId(UUID.randomUUID());
-        }
         storage.put(detail.getId(),detail);
     }
 

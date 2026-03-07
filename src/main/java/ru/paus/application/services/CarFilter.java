@@ -12,7 +12,6 @@ public class CarFilter {
     private String transmission;
     private String driveType;
     private String color;
-
     
 
     public Long getMaxPrice() {

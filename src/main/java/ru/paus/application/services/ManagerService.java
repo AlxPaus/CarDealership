@@ -7,35 +7,42 @@ import ru.paus.domain.car.Car;
 import ru.paus.domain.order.TestDriveRequest;
 import ru.paus.domain.order.custom.CustomOrder;
 import ru.paus.domain.order.stock.InStockOrder;
+import ru.paus.domain.user.Role;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public class ManagerService {
     private final CarRepository carRepository;
     private final OrderRepository orderRepository;
+    private final AccessValidationService accessValidationService;
 
-    public ManagerService(CarRepository carRepository, OrderRepository orderRepository) {
+    public ManagerService(CarRepository carRepository, OrderRepository orderRepository, AccessValidationService accessValidationService) {
         this.carRepository = carRepository;
         this.orderRepository = orderRepository;
+        this.accessValidationService = accessValidationService;
     }
 
-    public void setCarTestDriveAvailable(UUID carId, boolean isAvailable) {
+    public void setCarTestDriveAvailable(UUID userId, UUID carId, boolean isAvailable) {
+        accessValidationService.requireRole(userId, Role.MANAGER);
+
         Car car = carRepository.findCar(carId)
                 .orElseThrow(() -> new EntityNotFoundException("Автомобиль с ID " + carId + " не найден"));
         car.setAvailableForTestDrive(isAvailable);
     }
 
-    public List<TestDriveRequest> getTestDriveRequests() {
+    public List<TestDriveRequest> getTestDriveRequests(UUID userId) {
+        accessValidationService.requireRole(userId, Role.MANAGER);
         return orderRepository.getTestDriveRequests();
     }
 
-    public List<InStockOrder> getInStockOrders() {
+    public List<InStockOrder> getInStockOrders(UUID userId) {
+        accessValidationService.requireRole(userId, Role.MANAGER);
         return orderRepository.getInStockOrders();
     }
 
-    public List<CustomOrder> getCustomOrders() {
+    public List<CustomOrder> getCustomOrders(UUID userId) {
+        accessValidationService.requireRole(userId, Role.MANAGER);
         return orderRepository.getCustomOrders();
     }
 }

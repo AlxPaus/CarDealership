@@ -3,7 +3,6 @@ package ru.paus.domain.order.stock;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.user.User;
 
-import java.util.Optional;
 import java.util.UUID;
 
 public class InStockOrder {
@@ -25,7 +24,7 @@ public class InStockOrder {
         state.approve(this);
     }
 
-    public void waitPayment() {
+    public void waitForPayment() {
         state.waitPayment(this);
     }
 

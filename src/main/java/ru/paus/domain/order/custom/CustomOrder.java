@@ -11,10 +11,10 @@ import java.util.*;
 
 public class CustomOrder {
     private UUID id;
-    private User client;
-    private User manager;
-    private Car baseCar;
-    private Map<DetailCategory, Detail> newDetails = new HashMap<>();
+    private final User client;
+    private final User manager;
+    private final Car baseCar;
+    private final Map<DetailCategory, Detail> newDetails = new HashMap<>();
     private CustomOrderState state;
 
     public CustomOrder(Car baseCar, User manager, User client, UUID id) {
@@ -54,7 +54,7 @@ public class CustomOrder {
         state.approve(this);
     }
 
-    public void waitPayment() {
+    public void waitForPayment() {
         state.waitPayment(this);
     }
 
@@ -62,7 +62,7 @@ public class CustomOrder {
         state.pay(this);
     }
 
-    public void waitDelivery() {
+    public void waitForDelivery() {
         state.waitDelivery(this);
     }
 
