@@ -20,8 +20,8 @@ class InMemoryUserRepositoryTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryUserRepository();
-        user1 = new User("client", "log", "pass", Role.CLIENT);
-        user2 = new User("manager", "log", "pass", Role.MANAGER);
+        user1 = new User("client", Role.CLIENT);
+        user2 = new User("manager", Role.MANAGER);
     }
 
     @Test

@@ -26,8 +26,8 @@ class InMemoryOrderRepositoryTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryOrderRepository();
-        client = new User("client", "log", "pass", Role.CLIENT);
-        manager = new User("manager", "log", "pass", Role.MANAGER);
+        client = new User("client", Role.CLIENT);
+        manager = new User("manager", Role.MANAGER);
         car = new Car("BMW", "X5", 5000000L);
     }
 

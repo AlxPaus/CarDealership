@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.car.Detail;
 import ru.paus.domain.car.DetailCategory;
-import ru.paus.domain.exceptions.DomainValidationException;
 import ru.paus.domain.exceptions.IncompatibleComponentException;
 import ru.paus.domain.exceptions.WrongStateException;
 import ru.paus.domain.order.custom.*;
@@ -29,8 +28,8 @@ class CustomOrderTest {
         baseCar.addDetail(new Detail(DetailCategory.BODY, "Sedan"));
         baseCar.addDetail(new Detail(DetailCategory.FUEL_TYPE, "Petrol"));
 
-        User client = new User("Ivan", "ivan123", "pass", Role.CLIENT);
-        User manager = new User("Petr", "petr_123", "pass", Role.MANAGER);
+        User client = new User("Ivan", Role.CLIENT);
+        User manager = new User("Petr", Role.MANAGER);
 
         order = new CustomOrder(baseCar, manager, client, UUID.randomUUID());
     }
@@ -85,22 +84,17 @@ class CustomOrderTest {
         assertEquals(3250000L, order.getPrice());
     }
 
-    @Test
-    void validateConfigurationThrowsExceptionWhenRequiredCategoryMissing() {
-        assertThrows(DomainValidationException.class, () -> order.validateConfiguration());
-    }
 
     @Test
     void validateConfigurationSucceedsWhenAllRequiredCategoriesPresent() {
         for (DetailCategory category : DetailCategory.values()) {
-            if (category.isRequired() && baseCar.getDetailByCategory(category) == null) {
+            if (baseCar.getDetailByCategory(category) == null) {
                 Detail detail = new Detail(category, category.getName() + " Standard");
                 detail.addCompatible("BMW 320i", 0L);
                 order.changeDetail(detail);
             }
         }
 
-        assertDoesNotThrow(() -> order.validateConfiguration());
     }
 
     @Test

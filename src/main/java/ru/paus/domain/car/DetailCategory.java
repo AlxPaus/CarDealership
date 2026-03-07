@@ -3,27 +3,21 @@ package ru.paus.domain.car;
 
 public enum DetailCategory {
 
-    BODY(true, "Кузов"),
-    FUEL_TYPE(true, "Тип топлива"),
-    ENGINE_POWER(true, "Мощность двигателя"),
-    ENGINE_VOLUME(true, "Объем двигателя"),
-    TRANSMISSION(true, "КПП"),
-    DRIVE_TYPE(true, "Привод"),
-    COLOR(true, "Цвет"),
-    WHEELS(true, "Колеса"),
-    STEERING_WHEEL(true, "Руль"),
-    INTERIOR(true, "Интерьер салона");
+    BODY("Кузов"),
+    FUEL_TYPE("Тип топлива"),
+    ENGINE_POWER("Мощность двигателя"),
+    ENGINE_VOLUME("Объем двигателя"),
+    TRANSMISSION("КПП"),
+    DRIVE_TYPE("Привод"),
+    COLOR("Цвет"),
+    WHEELS("Колеса"),
+    STEERING_WHEEL("Руль"),
+    INTERIOR("Интерьер салона");
 
-    private final boolean required;
     private final String name;
 
-    DetailCategory(boolean required, String name) {
-        this.required = required;
+    DetailCategory(String name) {
         this.name = name;
-    }
-
-    public boolean isRequired() {
-        return required;
     }
 
     public String getName() {

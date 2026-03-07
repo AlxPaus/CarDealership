@@ -18,8 +18,8 @@ class InStockOrderTest {
     @BeforeEach
     void setUp() {
         Car car = new Car("Audi", "A4", 2500000L);
-        User client = new User("client", "log1", "pass", Role.CLIENT);
-        User manager = new User("manager", "log2", "pass", Role.MANAGER);
+        User client = new User("client", Role.CLIENT);
+        User manager = new User("manager", Role.MANAGER);
         order = new InStockOrder(UUID.randomUUID(), client, manager, car);
     }
 

@@ -63,7 +63,6 @@ public class OrderService {
                     .orElseThrow(() -> new EntityNotFoundException("Деталь с ID " + detailId + " не найдена"));
             order.changeDetail(detail);
         }
-        order.validateConfiguration();
         orderRepository.addCustomOrder(order);
         return order;
     }

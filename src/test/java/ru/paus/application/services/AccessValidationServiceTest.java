@@ -32,9 +32,9 @@ class AccessValidationServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        client = new User("client", "log1", "pass", Role.CLIENT);
-        manager = new User("manager", "log2", "pass", Role.MANAGER);
-        sysAdmin = new User("sys", "log3", "pass", Role.SYSTEM_ADMIN);
+        client = new User("client", Role.CLIENT);
+        manager = new User("manager", Role.MANAGER);
+        sysAdmin = new User("sys", Role.SYSTEM_ADMIN);
     }
 
     @Test
@@ -79,7 +79,7 @@ class AccessValidationServiceTest {
 
     @Test
     void requireOwnerOrRoleDeniesOtherUsers() {
-        User anotherClient = new User("client2", "log5", "pass", Role.CLIENT);
+        User anotherClient = new User("client2", Role.CLIENT);
         UUID resourceOwnerId = client.getId();
         when(userRepository.findUser(anotherClient.getId())).thenReturn(Optional.of(anotherClient));
 

@@ -39,17 +39,6 @@ public class CustomOrder {
                 mapToLong(part -> part.getSurcharge(baseCar.getCarName())).sum();
     }
 
-    public void validateConfiguration() {
-        Map<DetailCategory, Detail> detailConfiguration = new HashMap<>(baseCar.getBaseDetails());
-        detailConfiguration.putAll(newDetails);
-
-        for (DetailCategory category : DetailCategory.values()) {
-            if (category.isRequired() && !detailConfiguration.containsKey(category)) {
-                throw new DomainValidationException("Отсутствует обязательный узел: " + category.getName());
-            }
-        }
-    }
-
     public void approve() {
         state.approve(this);
     }

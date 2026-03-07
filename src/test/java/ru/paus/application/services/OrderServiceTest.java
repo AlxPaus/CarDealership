@@ -53,8 +53,8 @@ class OrderServiceTest {
 
     @BeforeEach
     void setUp() {
-        client = new User("client", "log", "pass", Role.CLIENT);
-        manager = new User("manager", "log", "pass", Role.MANAGER);
+        client = new User("client",  Role.CLIENT);
+        manager = new User("manager",  Role.MANAGER);
         car = new Car("BMW", "320i", 3000000L);
         MockitoAnnotations.openMocks(this);
     }
