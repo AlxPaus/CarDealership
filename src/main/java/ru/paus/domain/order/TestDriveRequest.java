@@ -1,31 +1,39 @@
 package ru.paus.domain.order;
 
-
+import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+import ru.paus.domain.BaseEntity;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.user.User;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
-public class TestDriveRequest {
-    private UUID id;
-    private User user;
+@Entity
+@Table(name = "test_drive_requests")
+@SQLRestriction("removed = false")
+public class TestDriveRequest extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", nullable = false)
+    private User client;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "car_id", nullable = false)
     private Car car;
-    private LocalDateTime startDateTime;
 
-    public TestDriveRequest(User user, Car car, LocalDateTime startTime) {
-        this.id = UUID.randomUUID();
-        this.user = user;
+    @Column(name = "start_date_time", nullable = false)
+    private LocalDateTime time;
+
+    protected TestDriveRequest() {}
+
+    public TestDriveRequest(User user, Car car, LocalDateTime startDateTime) {
+        this.client = user;
         this.car = car;
-        this.startDateTime = startTime;
+        this.time = startDateTime;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public User getUser() {
-        return user;
+    public User getClient() {
+        return client;
     }
 
     public Car getCar() {
@@ -36,8 +44,7 @@ public class TestDriveRequest {
         this.car = car;
     }
 
-    public LocalDateTime getStartDateTime() {
-        return startDateTime;
+    public LocalDateTime getTime() {
+        return time;
     }
-
 }

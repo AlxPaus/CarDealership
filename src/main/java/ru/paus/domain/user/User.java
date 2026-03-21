@@ -1,21 +1,27 @@
 package ru.paus.domain.user;
 
-import java.util.UUID;
+import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+import ru.paus.domain.BaseEntity;
 
-public class User {
-    private final UUID id;
-    private final String username;
+@Entity
+@Table(name = "users")
+@SQLRestriction("removed = false")
+public class User extends BaseEntity {
+
+    @Column(name = "username", nullable = false)
+    private String username;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false)
     private Role role;
 
-    public User(String username, Role role) {
-        this.id = UUID.randomUUID();
-        this.username = username;
-        this.role = role;
+    protected User() {
     }
 
-
-    public UUID getId() {
-        return id;
+    public User(String username, Role role) {
+        this.username = username;
+        this.role = role;
     }
 
     public String getUsername() {
@@ -30,4 +36,3 @@ public class User {
         this.role = role;
     }
 }
-

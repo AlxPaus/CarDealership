@@ -1,0 +1,89 @@
+Table users {
+  id uuid [pk]
+  created_at timestamp
+  updated_at timestamp
+  removed boolean [default: false]
+  login varchar
+  password varchar
+  role varchar
+}
+
+Table cars {
+  id uuid [pk]
+  created_at timestamp
+  updated_at timestamp
+  removed boolean [default: false]
+  brand varchar
+  model varchar
+  base_price bigint
+  is_available_for_test_drive boolean
+}
+
+Table details {
+  id uuid [pk]
+  created_at timestamp
+  updated_at timestamp
+  removed boolean [default: false]
+  category varchar
+  name varchar
+}
+
+Table detail_compatibilities {
+  detail_id uuid [ref: > details.id]
+  car_name varchar
+  surcharge bigint
+
+  indexes {
+    (detail_id, car_name) [pk]
+  }
+}
+
+Table car_base_details {
+  car_id uuid [ref: > cars.id]
+  detail_id uuid [ref: > details.id]
+
+  indexes {
+    (car_id, detail_id) [pk]
+  }
+}
+
+Table custom_orders {
+  id uuid [pk]
+  created_at timestamp
+  updated_at timestamp
+  removed boolean [default: false]
+  client_id uuid [ref: > users.id]
+  manager_id uuid [ref: > users.id]
+  car_id uuid [ref: > cars.id]
+  state varchar
+}
+
+Table custom_order_new_details {
+  order_id uuid [ref: > custom_orders.id]
+  detail_id uuid [ref: > details.id]
+
+  indexes {
+    (order_id, detail_id) [pk]
+  }
+}
+
+Table in_stock_orders {
+  id uuid [pk]
+  created_at timestamp
+  updated_at timestamp
+  removed boolean [default: false]
+  client_id uuid [ref: > users.id]
+  manager_id uuid [ref: > users.id]
+  car_id uuid [ref: > cars.id]
+  state varchar
+}
+
+Table test_drive_requests {
+  id uuid [pk]
+  created_at timestamp
+  updated_at timestamp
+  removed boolean [default: false]
+  client_id uuid [ref: > users.id]
+  car_id uuid [ref: > cars.id]
+  start_date_time timestamp
+}
