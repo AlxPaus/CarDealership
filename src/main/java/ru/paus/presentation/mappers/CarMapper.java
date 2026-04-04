@@ -7,16 +7,11 @@ import org.mapstruct.ReportingPolicy;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.car.Detail;
 import ru.paus.domain.car.DetailCategory;
-import ru.paus.domain.order.TestDriveRequest;
-import ru.paus.domain.order.custom.CustomOrder;
-import ru.paus.domain.order.stock.InStockOrder;
 import ru.paus.presentation.dto.CarDTO;
-import ru.paus.presentation.dto.ManagerDTO;
-import ru.paus.presentation.dto.OrderDTO;
 import ru.paus.presentation.dto.WarehouseDTO;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
-public interface AppMapper {
+public interface CarMapper {
 
     @Mapping(target = "bodyType", source = "car", qualifiedByName = "mapBodyType")
     @Mapping(target = "transmission", source = "car", qualifiedByName = "mapTransmission")
@@ -30,42 +25,9 @@ public interface AppMapper {
     @Mapping(target = "category", source = "detailCategory")
     WarehouseDTO.DetailResponse toDetailDto(Detail detail);
 
-    @Mapping(target = "clientName", source = "client.username")
-    @Mapping(target = "carName", expression = "java(request.getCar().getBrand() + \" \" + request.getCar().getModel())")
-    @Mapping(target = "slotTime", source = "time")
-    ManagerDTO.TestDriveResponse toManagerTestDriveDto(TestDriveRequest request);
-
-    @Mapping(target = "clientName", source = "client.username")
-    @Mapping(target = "managerName", source = "manager.username")
-    @Mapping(target = "carName", expression = "java(order.getCar().getBrand() + \" \" + order.getCar().getModel())")
-    @Mapping(target = "status", expression = "java(order.getState().toString())")
-    @Mapping(target = "price", source = "price")
-    ManagerDTO.OrderResponse toManagerCustomOrderDto(CustomOrder order);
-
-    @Mapping(target = "clientName", source = "client.username")
-    @Mapping(target = "managerName", source = "manager.username")
-    @Mapping(target = "carName", expression = "java(order.getCar().getBrand() + \" \" + order.getCar().getModel())")
-    @Mapping(target = "status", expression = "java(order.getState().toString())")
-    @Mapping(target = "price", source = "car.basePrice")
-    ManagerDTO.OrderResponse toManagerInStockOrderDto(InStockOrder order);
-
-    @Mapping(target = "carName", expression = "java(order.getCar().getBrand() + \" \" + order.getCar().getModel())")
-    @Mapping(target = "status", expression = "java(order.getState().toString())")
-    @Mapping(target = "totalPrice", source = "price")
-    OrderDTO.Response toClientCustomOrderDto(CustomOrder order);
-
-    @Mapping(target = "carName", expression = "java(order.getCar().getBrand() + \" \" + order.getCar().getModel())")
-    @Mapping(target = "status", expression = "java(order.getState().toString())")
-    @Mapping(target = "totalPrice", source = "car.basePrice")
-    OrderDTO.Response toClientInStockOrderDto(InStockOrder order);
-
-    @Mapping(target = "carName", expression = "java(request.getCar().getBrand() + \" \" + request.getCar().getModel())")
-    @Mapping(target = "slotTime", source = "time")
-    OrderDTO.TestDriveResponse toClientTestDriveDto(TestDriveRequest request);
-
     @Named("mapBodyType")
     default String mapBodyType(Car car) {
-        Detail d = car.getDetailByCategory(DetailCategory.BODY  );
+        Detail d = car.getDetailByCategory(DetailCategory.BODY);
         return d != null ? d.getName() : null;
     }
 

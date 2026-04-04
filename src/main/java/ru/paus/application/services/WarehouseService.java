@@ -50,4 +50,10 @@ public class WarehouseService {
         detail.setName(newName);
         detailRepository.save(detail);
     }
+
+    public Detail ProcessDetailCreation(UUID detailId) {
+        Detail detail = detailRepository.findById(detailId)
+                .orElseThrow(() -> new IllegalArgumentException("Деталь не найдена"));
+        return detailRepository.save(detail);
+    }
 }

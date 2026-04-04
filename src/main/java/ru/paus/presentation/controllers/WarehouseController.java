@@ -7,7 +7,7 @@ import ru.paus.domain.car.Detail;
 import ru.paus.presentation.dto.CarDTO;
 import ru.paus.presentation.dto.WarehouseDTO;
 import ru.paus.presentation.dto.WarehouseDTO.*;
-import ru.paus.presentation.mappers.AppMapper;
+import ru.paus.presentation.mappers.CarMapper;
 
 import java.util.UUID;
 
@@ -16,9 +16,9 @@ import java.util.UUID;
 public class WarehouseController {
 
     private final WarehouseService warehouseService;
-    private final AppMapper mapper;
+    private final CarMapper mapper;
 
-    public WarehouseController(WarehouseService warehouseService, AppMapper mapper) {
+    public WarehouseController(WarehouseService warehouseService, CarMapper mapper) {
         this.warehouseService = warehouseService;
         this.mapper = mapper;
     }

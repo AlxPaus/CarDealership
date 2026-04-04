@@ -1,16 +1,16 @@
 package ru.paus.application.services;
 
+import org.springframework.cglib.core.Local;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.paus.application.exceptions.EntityNotFoundException;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.car.Detail;
 import ru.paus.domain.order.TestDriveRequest;
 import ru.paus.domain.order.custom.CustomOrder;
 import ru.paus.domain.order.stock.InStockOrder;
 import ru.paus.domain.user.User;
-import ru.paus.infrastructure.repository.CustomOrderRepository;
-import ru.paus.infrastructure.repository.InStockOrderRepository;
-import ru.paus.infrastructure.repository.TestDriveRequestRepository;
+import ru.paus.infrastructure.repository.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,13 +23,17 @@ public class OrderService {
     private final CustomOrderRepository customOrderRepo;
     private final InStockOrderRepository inStockOrderRepo;
     private final TestDriveRequestRepository testDriveRepo;
+    private final CarRepository carRepo;
+    private final UserRepository userRepo;
 
     public OrderService(CustomOrderRepository customOrderRepo,
                         InStockOrderRepository inStockOrderRepo,
-                        TestDriveRequestRepository testDriveRepo) {
+                        TestDriveRequestRepository testDriveRepo, CarRepository carRepo, UserRepository userRepo) {
         this.customOrderRepo = customOrderRepo;
         this.inStockOrderRepo = inStockOrderRepo;
         this.testDriveRepo = testDriveRepo;
+        this.carRepo = carRepo;
+        this.userRepo = userRepo;
     }
 
     public CustomOrder createCustomOrder(Car baseCar, User manager, User client) {
@@ -174,5 +178,44 @@ public class OrderService {
         TestDriveRequest request = getTestDriveRequestById(id);
         request.setRemoved(true);
         testDriveRepo.save(request);
+    }
+
+    public CustomOrder processCustomOrderCreation(UUID carId, UUID managerId, UUID clientId) {
+        Car car = carRepo.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("Автомобиль не найден"));
+
+        User manager = userRepo.findById(managerId)
+                .orElseThrow(() -> new EntityNotFoundException("Менеджер не найден"));
+
+        User client = userRepo.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден"));
+
+        CustomOrder order = new CustomOrder(car, manager, client);
+        return customOrderRepo.save(order);
+    }
+
+    public InStockOrder processInStockOrderCreation(UUID carId, UUID managerId, UUID clientId) {
+        Car car = carRepo.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("Автомобиль не найден"));
+
+        User manager = userRepo.findById(managerId)
+                .orElseThrow(() -> new EntityNotFoundException("Менеджер не найден"));
+
+        User client = userRepo.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден"));
+
+        InStockOrder order = new InStockOrder(client, manager, car);
+        return inStockOrderRepo.save(order);
+    }
+
+    public TestDriveRequest processTestDriveCreation(UUID clientId, UUID carId, LocalDateTime time) {
+        Car car = carRepo.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("Автомобиль не найден"));
+
+        User client = userRepo.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден"));
+
+        TestDriveRequest testDrive = new TestDriveRequest(client, car, time);
+        return testDriveRepo.save(testDrive);
     }
 }

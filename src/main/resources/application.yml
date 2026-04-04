@@ -2,9 +2,9 @@ spring:
   application:
     name: car-dealership
   datasource:
-    url: jdbc:postgresql://localhost:5433/car_dealership
+    url: jdbc:postgresql://localhost:5432/car_dealership
     username: postgres
-    password: root
+    password: postgres
 
   jpa:
     hibernate:

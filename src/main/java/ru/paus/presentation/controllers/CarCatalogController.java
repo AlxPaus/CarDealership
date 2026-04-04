@@ -4,7 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.paus.application.services.CarCatalogService;
 import ru.paus.application.services.CarFilter;
 import ru.paus.presentation.dto.CarDTO;
-import ru.paus.presentation.mappers.AppMapper;
+import ru.paus.presentation.mappers.CarMapper;
 
 import java.util.List;
 
@@ -13,9 +13,9 @@ import java.util.List;
 public class CarCatalogController {
 
     private final CarCatalogService carCatalogService;
-    private final AppMapper mapper;
+    private final CarMapper mapper;
 
-    public CarCatalogController(CarCatalogService carCatalogService, AppMapper mapper) {
+    public CarCatalogController(CarCatalogService carCatalogService, CarMapper mapper) {
         this.carCatalogService = carCatalogService;
         this.mapper = mapper;
     }
