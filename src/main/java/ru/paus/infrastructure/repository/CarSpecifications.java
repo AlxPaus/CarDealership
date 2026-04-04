@@ -1,8 +1,9 @@
 package ru.paus.infrastructure.repository;
 
-import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.MapJoin;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 import ru.paus.application.services.CarFilter;
 import ru.paus.domain.car.Car;
@@ -38,8 +39,8 @@ public class CarSpecifications {
         };
     }
 
-    private static void addDetailPredicate(List<Predicate> predicates, jakarta.persistence.criteria.Root<Car> root,
-                                           jakarta.persistence.criteria.CriteriaBuilder cb,
+    private static void addDetailPredicate(List<Predicate> predicates, Root<Car> root,
+                                           CriteriaBuilder cb,
                                            DetailCategory category, String value) {
         if (value != null && !value.isBlank() && !value.equals("string")) {
             MapJoin<Car, DetailCategory, Detail> detailsJoin = root.joinMap("baseDetails");
