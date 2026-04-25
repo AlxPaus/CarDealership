@@ -1,5 +1,6 @@
 package ru.paus.presentation.controllers;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ru.paus.application.services.CarCatalogService;
 import ru.paus.application.services.CarFilter;
@@ -10,6 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/cars")
+@PreAuthorize("isAuthenticated()")
 public class CarCatalogController {
 
     private final CarCatalogService carCatalogService;

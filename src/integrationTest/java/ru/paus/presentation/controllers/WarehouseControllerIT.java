@@ -5,15 +5,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import ru.paus.AbstractIntegrationTest;
-import ru.paus.application.exceptions.AccessDeniedException;
 import ru.paus.domain.user.Role;
 import ru.paus.domain.user.User;
 import ru.paus.infrastructure.repository.UserRepository;
 
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -38,7 +38,8 @@ class WarehouseControllerIT extends AbstractIntegrationTest {
         String json = "{\"brand\": \"Audi\", \"model\": \"A4\", \"price\": 4000000}";
 
         mockMvc.perform(post("/api/warehouse/cars")
-                        .header("X-User-Id", admin.getId().toString())
+                        .with(jwt().jwt(builder -> builder.subject(admin.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_WAREHOUSE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
@@ -48,11 +49,13 @@ class WarehouseControllerIT extends AbstractIntegrationTest {
     @Test
     void shouldReturnForbiddenWhenUserIsNotAdmin() throws Exception {
         String json = "{\"brand\": \"Audi\", \"model\": \"A4\", \"price\": 4000000}";
+
         mockMvc.perform(post("/api/warehouse/cars")
-                        .header("X-User-Id", manager.getId().toString())
+                        .with(jwt().jwt(builder -> builder.subject(manager.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_MANAGER")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(result -> assertInstanceOf(AccessDeniedException.class, result.getResolvedException()));
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -60,7 +63,8 @@ class WarehouseControllerIT extends AbstractIntegrationTest {
         String detailJson = "{\"category\": \"COLOR\", \"name\": \"Space Grey\"}";
 
         mockMvc.perform(post("/api/warehouse/details")
-                        .header("X-User-Id", admin.getId().toString())
+                        .with(jwt().jwt(builder -> builder.subject(admin.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_WAREHOUSE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(detailJson))
                 .andExpect(status().isOk())
