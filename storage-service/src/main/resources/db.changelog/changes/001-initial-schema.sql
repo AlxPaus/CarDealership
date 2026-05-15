@@ -1,14 +1,6 @@
 --liquibase formatted sql
 --changeset paus:001-create-tables-storage
 
-CREATE TABLE users (
-                       id         UUID PRIMARY KEY,
-                       created_at TIMESTAMP             DEFAULT NOW(),
-                       updated_at TIMESTAMP             DEFAULT NOW(),
-                       removed    BOOLEAN      NOT NULL DEFAULT FALSE,
-                       username   VARCHAR(255) NOT NULL,
-                       role       VARCHAR(50)  NOT NULL
-);
 
 CREATE TABLE cars (
                       id                          UUID PRIMARY KEY,

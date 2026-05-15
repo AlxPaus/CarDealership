@@ -4,11 +4,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.SQLRestriction;
 import ru.paus.common.domain.BaseEntity;
-import ru.paus.common.domain.exceptions.IncompatibleComponentException;
 
 import java.util.HashMap;
 import java.util.Map;
 import jakarta.persistence.*;
+import ru.paus.storage.domain.exceptions.IncompatibleComponentException;
 
 @Entity
 @Table(name = "details")

@@ -1,4 +1,4 @@
-package ru.paus.common.domain.exceptions;
+package ru.paus.storage.domain.exceptions;
 
 public class IncompatibleComponentException extends RuntimeException {
     public IncompatibleComponentException(String message) {

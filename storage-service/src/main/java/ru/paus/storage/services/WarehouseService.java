@@ -3,7 +3,7 @@ package ru.paus.storage.services;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.paus.common.exceptions.EntityNotFoundException;
+import ru.paus.storage.domain.exceptions.EntityNotFoundException;
 import ru.paus.storage.domain.Car;
 import ru.paus.storage.domain.Detail;
 import ru.paus.storage.repository.CarRepository;

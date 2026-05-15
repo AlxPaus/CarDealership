@@ -9,5 +9,6 @@
     <include file="db.changelog/changes/002-seed-data.sql"/>
     <include file="db.changelog/changes/003-outbox-table.sql"/>
     <include file="db.changelog/changes/004-processed-messages.sql"/>
+    <include file="db.changelog/changes/005-test-order.sql"/>
 
 </databaseChangeLog>

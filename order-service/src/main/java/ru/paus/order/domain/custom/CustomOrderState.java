@@ -1,6 +1,7 @@
 package ru.paus.order.domain.custom;
 
-import ru.paus.common.domain.exceptions.WrongStateException;
+
+import ru.paus.order.domain.exceptions.WrongStateException;
 
 public interface CustomOrderState {
     default void approve(CustomOrder order) {

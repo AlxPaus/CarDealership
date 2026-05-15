@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.paus.common.events.AssemblyCompletedEvent;
 import ru.paus.common.events.OrderPaidEvent;
-import ru.paus.common.exceptions.EntityNotFoundException;
+import ru.paus.storage.domain.exceptions.EntityNotFoundException;
 import ru.paus.storage.order.AssemblyOrder;
 import ru.paus.storage.order.AssemblyOrderStatus;
 import ru.paus.storage.repository.AssemblyOrderRepository;
@@ -44,20 +44,17 @@ public class AssemblyOrderService {
     }
 
 
-    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     public AssemblyOrder createAssemblyOrder(UUID sourceOrderId) {
         AssemblyOrder order = new AssemblyOrder(sourceOrderId);
         order.setStatus(AssemblyOrderStatus.CREATED);
         return assemblyOrderRepository.save(order);
     }
 
-    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     public AssemblyOrder getAssemblyOrder(UUID id) {
         return assemblyOrderRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Заказ на сборку с ID " + id + " не найден"));
     }
 
-    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     public List<AssemblyOrder> getAllAssemblyOrders() {
         return assemblyOrderRepository.findAll();
     }

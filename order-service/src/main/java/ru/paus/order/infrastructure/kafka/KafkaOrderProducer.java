@@ -1,4 +1,4 @@
-package ru.paus.order.application.services;
+package ru.paus.order.infrastructure.kafka;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

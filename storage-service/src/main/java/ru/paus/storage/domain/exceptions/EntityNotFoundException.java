@@ -1,4 +1,4 @@
-package ru.paus.common.exceptions;
+package ru.paus.storage.domain.exceptions;
 
 public class EntityNotFoundException extends RuntimeException {
     public EntityNotFoundException(String message) {

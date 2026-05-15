@@ -1,20 +1,22 @@
 package ru.paus.order.application.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.paus.common.domain.user.User;
-import ru.paus.common.exceptions.EntityNotFoundException;
+
 import ru.paus.order.domain.TestDriveRequest;
 import ru.paus.order.domain.custom.CustomOrder;
 import ru.paus.order.domain.stock.InStockOrder;
+import ru.paus.order.infrastructure.kafka.KafkaOrderProducer;
 import ru.paus.order.repository.CustomOrderRepository;
 import ru.paus.order.repository.InStockOrderRepository;
 import ru.paus.order.repository.OutboxRepository;
 import ru.paus.order.repository.TestDriveRequestRepository;
 import ru.paus.common.repository.UserRepository;
 import ru.paus.common.events.OrderPaidEvent;
-import ru.paus.order.service.OutboxService;
+
 
 import java.util.ArrayList;
 import java.time.LocalDateTime;
@@ -37,13 +39,14 @@ public class OrderService {
     public OrderService(CustomOrderRepository customOrderRepo,
                         InStockOrderRepository inStockOrderRepo,
                         TestDriveRequestRepository testDriveRepo,
-                        UserRepository userRepo, KafkaOrderProducer kafkaProducer, OutboxRepository outboxRepository) {
+                        UserRepository userRepo, KafkaOrderProducer kafkaProducer, OutboxRepository outboxRepository, OutboxService outboxService) {
         this.customOrderRepo = customOrderRepo;
         this.inStockOrderRepo = inStockOrderRepo;
         this.testDriveRepo = testDriveRepo;
         this.userRepo = userRepo;
         this.kafkaProducer = kafkaProducer;
         this.outboxRepository = outboxRepository;
+        this.outboxService = outboxService;
     }
 
     public CustomOrder getCustomOrderById(UUID id) {

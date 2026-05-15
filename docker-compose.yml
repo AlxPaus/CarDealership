@@ -28,6 +28,11 @@ services:
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: password
       POSTGRES_DB: keycloak_db
+      KC_HOSTNAME: keycloak
+      KC_HOSTNAME_PORT: 8081
+      KC_HOSTNAME_STRICT: "false"
+    volumes:
+      - keycloak_data:/var/lib/postgresql/data
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.0
@@ -69,7 +74,8 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-order:5432/order_db
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9094
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/car-dealership-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8081/realms/car-dealership-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/car-dealership-realm/protocol/openid-connect/certs
     depends_on:
       - postgres-order
       - kafka
@@ -83,8 +89,11 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-storage:5432/storage_db
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9094
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/car-dealership-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8081/realms/car-dealership-realm
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/car-dealership-realm/protocol/openid-connect/certs
     depends_on:
       - postgres-storage
       - kafka
       - keycloak
+volumes:
+  keycloak_data:

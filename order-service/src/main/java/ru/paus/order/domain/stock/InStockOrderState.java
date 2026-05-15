@@ -1,6 +1,7 @@
 package ru.paus.order.domain.stock;
 
-import ru.paus.common.domain.exceptions.WrongStateException;
+
+import ru.paus.order.domain.exceptions.WrongStateException;
 
 public interface InStockOrderState {
     default void approve(InStockOrder order) {

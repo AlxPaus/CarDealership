@@ -1,4 +1,4 @@
-package ru.paus.order.service;
+package ru.paus.order.application.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

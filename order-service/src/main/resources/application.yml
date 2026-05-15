@@ -18,7 +18,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:8080/realms/car-dealership-realm
+#          issuer-uri: http://keycloak:8080/realms/car-dealership-realm
 
   kafka:
     bootstrap-servers: kafka:9094

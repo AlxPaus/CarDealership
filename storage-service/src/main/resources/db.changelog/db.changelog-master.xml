@@ -7,6 +7,5 @@
 
     <include file="db.changelog/changes/001-initial-schema.sql"/>
     <include file="db.changelog/changes/002-seed-data.sql"/>
-    <include file="db.changelog/changes/003-processed-messages.sql"/>
 
 </databaseChangeLog>

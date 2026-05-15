@@ -1,4 +1,4 @@
---liquibase formatted sql
+    --liquibase formatted sql
 --changeset paus:001-create-tables-order
 
 CREATE TABLE users (

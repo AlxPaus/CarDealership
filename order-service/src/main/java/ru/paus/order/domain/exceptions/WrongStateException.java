@@ -1,4 +1,4 @@
-package ru.paus.common.domain.exceptions;
+package ru.paus.order.domain.exceptions;
 
 public class WrongStateException extends RuntimeException {
     public WrongStateException(String message) {
