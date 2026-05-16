@@ -111,6 +111,7 @@ public class OrderService {
     public void payCustomOrder(UUID id) {
         CustomOrder order = getCustomOrderById(id);
         order.pay();
+        order.waitForDelivery();
         customOrderRepo.save(order);
         String traceId = "TRACE-" + UUID.randomUUID().toString().substring(0, 8);
         OrderPaidEvent event = new OrderPaidEvent(order.getId(), order.getCarId(), order.getDetailIds(), traceId);
