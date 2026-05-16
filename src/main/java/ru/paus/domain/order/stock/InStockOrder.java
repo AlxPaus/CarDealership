@@ -1,19 +1,38 @@
 package ru.paus.domain.order.stock;
 
+import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+import ru.paus.domain.BaseEntity;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.user.User;
 
-import java.util.UUID;
 
-public class InStockOrder {
-    private final UUID id;
-    private final User client;
-    private final User manager;
+@Entity
+@Table(name = "in_stock_orders")
+@SQLRestriction("removed = false")
+public class InStockOrder extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", nullable = false)
+    private User client;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id", nullable = false)
+    private User manager;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "car_id", nullable = false)
     private Car car;
+
+    @Column(name = "state", nullable = false)
+    @Convert(converter = InStockOrderStateConverter.class)
     private InStockOrderState state;
 
-    public InStockOrder(UUID id, User client, User manager, Car car) {
-        this.id = id;
+    protected InStockOrder() {
+
+    }
+
+    public InStockOrder(User client, User manager, Car car) {
         this.client = client;
         this.manager = manager;
         this.car = car;
@@ -42,10 +61,6 @@ public class InStockOrder {
 
     public void cancel() {
         state.cancel(this);
-    }
-
-    public UUID getId() {
-        return id;
     }
 
     public User getClient() {

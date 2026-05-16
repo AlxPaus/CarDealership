@@ -1,42 +1,70 @@
 package ru.paus.domain.order.custom;
 
+import jakarta.persistence.*;
+import org.hibernate.annotations.SQLRestriction;
+import ru.paus.domain.BaseEntity;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.car.Detail;
 import ru.paus.domain.car.DetailCategory;
-import ru.paus.domain.exceptions.DomainValidationException;
 import ru.paus.domain.exceptions.IncompatibleComponentException;
 import ru.paus.domain.user.User;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
-public class CustomOrder {
-    private UUID id;
-    private final User client;
-    private final User manager;
-    private final Car baseCar;
+@Entity
+@Table(name = "custom_orders")
+@SQLRestriction("removed = false")
+public class CustomOrder extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", nullable = false)
+    private User client;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id", nullable = false)
+    private User manager;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "car_id", nullable = false)
+    private Car car;
+
+    @ManyToMany
+    @JoinTable(
+            name = "custom_order_new_details",
+            joinColumns = @JoinColumn(name = "order_id"),
+            inverseJoinColumns = @JoinColumn(name = "detail_id")
+    )
+    @MapKey(name = "detailCategory")
     private final Map<DetailCategory, Detail> newDetails = new HashMap<>();
+
+    @Column(name = "state", nullable = false)
+    @Convert(converter = CustomOrderStateConverter.class)
     private CustomOrderState state;
 
-    public CustomOrder(Car baseCar, User manager, User client, UUID id) {
-        this.baseCar = baseCar;
+    protected CustomOrder() {
+    }
+
+    public CustomOrder(Car baseCar, User manager, User client) {
+        this.car = baseCar;
         this.manager = manager;
         this.client = client;
-        this.id = id;
         this.state = new CreatedCustomState();
     }
 
     public void changeDetail(Detail detail) {
         state.changeDetail(this);
-        if (!detail.isCompatibleWith(this.baseCar.getCarName())) {
+        if (!detail.isCompatibleWith(this.car.getCarName())) {
             throw new IncompatibleComponentException("Деталь " + detail.getName() +
-                    " несовместима с " + this.baseCar.getCarName());
+                    " несовместима с " + this.car.getCarName());
         }
         newDetails.put(detail.getDetailCategory(), detail);
     }
 
     public Long getPrice() {
-        return baseCar.getBasePrice() + newDetails.values().stream().
-                mapToLong(part -> part.getSurcharge(baseCar.getCarName())).sum();
+        return car.getBasePrice() + newDetails.values().stream().
+                mapToLong(part -> part.getSurcharge(car.getCarName())).sum();
     }
 
     public void approve() {
@@ -67,14 +95,6 @@ public class CustomOrder {
         state.cancel(this);
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
     public User getClient() {
         return client;
     }
@@ -83,8 +103,8 @@ public class CustomOrder {
         return manager;
     }
 
-    public Car getBaseCar() {
-        return baseCar;
+    public Car getCar() {
+        return car;
     }
 
     public Map<DetailCategory, Detail> getNewDetails() {
@@ -98,6 +118,4 @@ public class CustomOrder {
     public void setState(CustomOrderState state) {
         this.state = state;
     }
-
-
 }

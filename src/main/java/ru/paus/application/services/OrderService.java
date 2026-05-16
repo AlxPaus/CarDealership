@@ -1,184 +1,221 @@
 package ru.paus.application.services;
 
-import ru.paus.application.contracts.CarRepository;
-import ru.paus.application.contracts.DetailRepository;
-import ru.paus.application.contracts.OrderRepository;
-import ru.paus.application.contracts.UserRepository;
+import org.springframework.cglib.core.Local;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.paus.application.exceptions.EntityNotFoundException;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.car.Detail;
-import ru.paus.domain.exceptions.DomainValidationException;
 import ru.paus.domain.order.TestDriveRequest;
 import ru.paus.domain.order.custom.CustomOrder;
 import ru.paus.domain.order.stock.InStockOrder;
-import ru.paus.domain.user.Role;
 import ru.paus.domain.user.User;
+import ru.paus.infrastructure.repository.*;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.UUID;
 
+@Service
+@Transactional
 public class OrderService {
 
-    private final OrderRepository orderRepository;
-    private final CarRepository carRepository;
-    private final UserRepository userRepository;
-    private final DetailRepository detailRepository;
-    private final AccessValidationService accessValidationService;
+    private final CustomOrderRepository customOrderRepo;
+    private final InStockOrderRepository inStockOrderRepo;
+    private final TestDriveRequestRepository testDriveRepo;
+    private final CarRepository carRepo;
+    private final UserRepository userRepo;
 
-    public OrderService(OrderRepository orderRepository, CarRepository carRepository, UserRepository userRepository, DetailRepository detailRepository, AccessValidationService accessValidationService) {
-        this.orderRepository = orderRepository;
-        this.carRepository = carRepository;
-        this.userRepository = userRepository;
-        this.detailRepository = detailRepository;
-        this.accessValidationService = accessValidationService;
+    public OrderService(CustomOrderRepository customOrderRepo,
+                        InStockOrderRepository inStockOrderRepo,
+                        TestDriveRequestRepository testDriveRepo, CarRepository carRepo, UserRepository userRepo) {
+        this.customOrderRepo = customOrderRepo;
+        this.inStockOrderRepo = inStockOrderRepo;
+        this.testDriveRepo = testDriveRepo;
+        this.carRepo = carRepo;
+        this.userRepo = userRepo;
     }
 
-
-    public InStockOrder createInStockOrder(UUID userId, UUID clientId, UUID carId) {
-        accessValidationService.requireOwnerOrRole(userId, clientId, Role.MANAGER);
-
-        User client = userRepository.findUser(clientId)
-                .orElseThrow(() -> new EntityNotFoundException("Пользователь с ID " + clientId + " не найден"));
-        Car car = carRepository.findCar(carId)
-                .orElseThrow(() -> new EntityNotFoundException("Автомобиль с ID " + carId + " не найден"));
-        User manager = getRandomManager();
-
-        InStockOrder order = new InStockOrder(UUID.randomUUID(), client, manager, car);
-        orderRepository.addInStockOrder(order);
-        return order;
+    public CustomOrder createCustomOrder(Car baseCar, User manager, User client) {
+        CustomOrder order = new CustomOrder(baseCar, manager, client);
+        return customOrderRepo.save(order);
     }
 
-    public CustomOrder createCustomOrder(UUID userId, UUID clientId, UUID carId, List<UUID> customDetails) {
-        accessValidationService.requireOwnerOrRole(userId, clientId, Role.MANAGER);
-
-        User client = userRepository.findUser(clientId)
-                .orElseThrow(() -> new EntityNotFoundException("Пользователь с ID " + clientId + " не найден"));
-        Car car = carRepository.findCar(carId)
-                .orElseThrow(() -> new EntityNotFoundException("Автомобиль с ID " + carId + " не найден"));
-        User manager = getRandomManager();
-
-        CustomOrder order = new CustomOrder(car, manager, client, UUID.randomUUID());
-        for (UUID detailId : customDetails) {
-            Detail detail = detailRepository.findDetail(detailId)
-                    .orElseThrow(() -> new EntityNotFoundException("Деталь с ID " + detailId + " не найдена"));
-            order.changeDetail(detail);
-        }
-        orderRepository.addCustomOrder(order);
-        return order;
+    public CustomOrder getCustomOrderById(UUID id) {
+        return customOrderRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Кастомный заказ с ID " + id + " не найден"));
     }
 
-    public TestDriveRequest createTestDriveRequest(UUID userId, UUID clientId, UUID carId, LocalDateTime time) {
-        accessValidationService.requireOwnerOrRole(userId, clientId, Role.MANAGER);
-
-        User client = userRepository.findUser(clientId)
-                .orElseThrow(() -> new EntityNotFoundException("Пользователь с ID " + clientId + " не найден"));
-        Car car = carRepository.findCar(carId)
-                .orElseThrow(() -> new EntityNotFoundException("Автомобиль с ID " + carId + " не найден"));
-
-        if (!car.isAvailableForTestDrive()) {
-            throw new DomainValidationException("Автомобиль недоступен для тест-драйва");
-        }
-        TestDriveRequest request = new TestDriveRequest(client, car, time);
-        orderRepository.addTestDriveRequest(request);
-        return request;
+    public List<CustomOrder> getAllCustomOrders() {
+        return customOrderRepo.findAll();
     }
 
-    public void approveCustomOrder(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        CustomOrder order = getCustomOrderOrThrow(orderId);
+    public void addDetailToCustomOrder(UUID orderId, Detail detail) {
+        CustomOrder order = getCustomOrderById(orderId);
+        order.changeDetail(detail);
+        customOrderRepo.save(order);
+    }
+
+    public void approveCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
         order.approve();
+        customOrderRepo.save(order);
     }
 
-    public void cancelCustomOrder(UUID userId, UUID orderId) {
-        CustomOrder order = getCustomOrderOrThrow(orderId);
-        accessValidationService.requireOwnerOrRole(userId, order.getClient().getId(), Role.MANAGER);
-        order.cancel();
+    public void waitForPaymentCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
+        order.waitForPayment();
+        customOrderRepo.save(order);
     }
 
-    public void completeCustomOrder(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        CustomOrder order = getCustomOrderOrThrow(orderId);
-        order.complete();
-    }
-
-    public void payCustomOrder(UUID userId, UUID orderId) {
-        CustomOrder order = getCustomOrderOrThrow(orderId);
-        accessValidationService.requireOwnerOrRole(userId, order.getClient().getId(), Role.MANAGER);
+    public void payCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
         order.pay();
+        customOrderRepo.save(order);
     }
 
-    public void customReadyForPickup(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        CustomOrder order = getCustomOrderOrThrow(orderId);
-        order.readyForPickup();
-    }
-
-    public void customWaitForDelivery(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        CustomOrder order = getCustomOrderOrThrow(orderId);
+    public void waitForDeliveryCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
         order.waitForDelivery();
+        customOrderRepo.save(order);
     }
 
-    public void customWaitForPayment(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        CustomOrder order = getCustomOrderOrThrow(orderId);
-        order.waitForPayment();
-    }
-
-    public void approveInStockOrder(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        InStockOrder order = getInStockOrderOrThrow(orderId);
-        order.approve();
-    }
-
-    public void cancelInStockOrder(UUID userId, UUID orderId) {
-        InStockOrder order = getInStockOrderOrThrow(orderId);
-        accessValidationService.requireOwnerOrRole(userId, order.getClient().getId(), Role.MANAGER);
-        order.cancel();
-    }
-
-    public void completeInStockOrder(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        InStockOrder order = getInStockOrderOrThrow(orderId);
-        order.complete();
-    }
-
-    public void payInStockOrder(UUID userId, UUID orderId) {
-        InStockOrder order = getInStockOrderOrThrow(orderId);
-        accessValidationService.requireOwnerOrRole(userId, order.getClient().getId(), Role.MANAGER);
-        order.pay();
-    }
-
-    public void inStockReadyForPickup(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        InStockOrder order = getInStockOrderOrThrow(orderId);
+    public void readyForPickupCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
         order.readyForPickup();
+        customOrderRepo.save(order);
     }
 
+    public void completeCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
+        order.complete();
+        customOrderRepo.save(order);
+    }
 
-    public void inStockWaitForPayment(UUID userId, UUID orderId) {
-        accessValidationService.requireRole(userId, Role.MANAGER);
-        InStockOrder order = getInStockOrderOrThrow(orderId);
+    public void cancelCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
+        order.cancel();
+        customOrderRepo.save(order);
+    }
+
+    public void removeCustomOrder(UUID id) {
+        CustomOrder order = getCustomOrderById(id);
+        order.setRemoved(true);
+        customOrderRepo.save(order);
+    }
+
+    public InStockOrder createInStockOrder(User client, User manager, Car car) {
+        InStockOrder order = new InStockOrder(client, manager, car);
+        return inStockOrderRepo.save(order);
+    }
+
+    public InStockOrder getInStockOrderById(UUID id) {
+        return inStockOrderRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Заказ со склада с ID " + id + " не найден"));
+    }
+
+    public List<InStockOrder> getAllInStockOrders() {
+        return inStockOrderRepo.findAll();
+    }
+
+    public void approveInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
+        order.approve();
+        inStockOrderRepo.save(order);
+    }
+
+    public void waitForPaymentInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
         order.waitForPayment();
+        inStockOrderRepo.save(order);
     }
 
-    private CustomOrder getCustomOrderOrThrow(UUID orderId) {
-        return orderRepository.findCustomOrder(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Заказ с ID " + orderId + " не найден"));
+    public void payInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
+        order.pay();
+        inStockOrderRepo.save(order);
     }
 
-    private InStockOrder getInStockOrderOrThrow(UUID orderId) {
-        return orderRepository.findInStockOrder(orderId)
-                .orElseThrow(() -> new EntityNotFoundException("Заказ с ID " + orderId + " не найден"));
+    public void readyForPickupInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
+        order.readyForPickup();
+        inStockOrderRepo.save(order);
     }
 
-    private User getRandomManager() {
-        List<User> managers = userRepository.getUsers().stream()
-                .filter(u -> u.getRole() == Role.MANAGER)
-                .toList();
-        if (managers.isEmpty()) {
-            throw new EntityNotFoundException("В системе нет доступных менеджеров");
-        }
-        return managers.get(new Random().nextInt(managers.size()));
+    public void completeInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
+        order.complete();
+        inStockOrderRepo.save(order);
+    }
+
+    public void cancelInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
+        order.cancel();
+        inStockOrderRepo.save(order);
+    }
+
+    public void removeInStockOrder(UUID id) {
+        InStockOrder order = getInStockOrderById(id);
+        order.setRemoved(true);
+        inStockOrderRepo.save(order);
+    }
+
+    public TestDriveRequest createTestDriveRequest(User client, Car car, LocalDateTime time) {
+        TestDriveRequest request = new TestDriveRequest(client, car, time);
+        return testDriveRepo.save(request);
+    }
+
+    public TestDriveRequest getTestDriveRequestById(UUID id) {
+        return testDriveRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Заявка на тест-драйв с ID " + id + " не найдена"));
+    }
+
+    public List<TestDriveRequest> getAllTestDriveRequests() {
+        return testDriveRepo.findAll();
+    }
+
+    public void removeTestDriveRequest(UUID id) {
+        TestDriveRequest request = getTestDriveRequestById(id);
+        request.setRemoved(true);
+        testDriveRepo.save(request);
+    }
+
+    public CustomOrder processCustomOrderCreation(UUID carId, UUID managerId, UUID clientId) {
+        Car car = carRepo.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("Автомобиль не найден"));
+
+        User manager = userRepo.findById(managerId)
+                .orElseThrow(() -> new EntityNotFoundException("Менеджер не найден"));
+
+        User client = userRepo.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден"));
+
+        CustomOrder order = new CustomOrder(car, manager, client);
+        return customOrderRepo.save(order);
+    }
+
+    public InStockOrder processInStockOrderCreation(UUID carId, UUID managerId, UUID clientId) {
+        Car car = carRepo.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("Автомобиль не найден"));
+
+        User manager = userRepo.findById(managerId)
+                .orElseThrow(() -> new EntityNotFoundException("Менеджер не найден"));
+
+        User client = userRepo.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден"));
+
+        InStockOrder order = new InStockOrder(client, manager, car);
+        return inStockOrderRepo.save(order);
+    }
+
+    public TestDriveRequest processTestDriveCreation(UUID clientId, UUID carId, LocalDateTime time) {
+        Car car = carRepo.findById(carId)
+                .orElseThrow(() -> new EntityNotFoundException("Автомобиль не найден"));
+
+        User client = userRepo.findById(clientId)
+                .orElseThrow(() -> new EntityNotFoundException("Клиент не найден"));
+
+        TestDriveRequest testDrive = new TestDriveRequest(client, car, time);
+        return testDriveRepo.save(testDrive);
     }
 }
