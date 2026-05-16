@@ -4,10 +4,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import ru.paus.AbstractIntegrationTest;
-import ru.paus.application.exceptions.AccessDeniedException;
 import ru.paus.domain.car.Car;
 import ru.paus.domain.order.stock.InStockOrder;
 import ru.paus.domain.user.Role;
@@ -17,8 +17,7 @@ import ru.paus.infrastructure.repository.InStockOrderRepository;
 import ru.paus.infrastructure.repository.UserRepository;
 
 import static org.hamcrest.Matchers.hasSize;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,7 +46,8 @@ class ManagerControllerIT extends AbstractIntegrationTest {
     @Test
     void shouldReturnInStockOrdersForManager() throws Exception {
         mockMvc.perform(get("/api/manager/orders/stock")
-                        .header("X-User-Id", manager.getId().toString()))
+                        .with(jwt().jwt(builder -> builder.subject(manager.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_MANAGER"))))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
@@ -57,7 +57,8 @@ class ManagerControllerIT extends AbstractIntegrationTest {
     @Test
     void shouldDenyAccessToOrdersForClient() throws Exception {
         mockMvc.perform(get("/api/manager/orders/stock")
-                        .header("X-User-Id", client.getId().toString()))
-                .andExpect(result -> assertInstanceOf(AccessDeniedException.class, result.getResolvedException()));
+                        .with(jwt().jwt(builder -> builder.subject(client.getId().toString()))
+                                .authorities(new SimpleGrantedAuthority("ROLE_USER"))))
+                .andExpect(status().isForbidden());
     }
 }

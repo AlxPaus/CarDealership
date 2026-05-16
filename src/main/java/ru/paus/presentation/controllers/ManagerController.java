@@ -1,5 +1,6 @@
 package ru.paus.presentation.controllers;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ru.paus.application.services.ManagerService;
 import ru.paus.presentation.dto.ManagerDTO.*;
@@ -11,6 +12,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/manager")
+@PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
 public class ManagerController {
 
     private final ManagerService managerService;
@@ -24,29 +26,27 @@ public class ManagerController {
     }
 
     @PatchMapping("/cars/{carId}/test-drive")
-    public void setTestDriveAvailability(@RequestHeader("X-User-Id") UUID userId,
-                                         @PathVariable UUID carId,
-                                         @RequestParam boolean isAvailable) {
-        managerService.setCarTestDriveAvailable(userId, carId, isAvailable);
+    public void setTestDriveAvailability(@PathVariable UUID carId, @RequestParam boolean isAvailable) {
+        managerService.setCarTestDriveAvailable(carId, isAvailable);
     }
 
     @GetMapping("/test-drives")
-    public List<TestDriveResponse> getTestDrives(@RequestHeader("X-User-Id") UUID userId) {
-        return managerService.getTestDriveRequests(userId).stream()
+    public List<TestDriveResponse> getTestDrives() {
+        return managerService.getTestDriveRequests().stream()
                 .map(testDriveMapper::toManagerTestDriveDto)
                 .toList();
     }
 
     @GetMapping("/orders/stock")
-    public List<OrderResponse> getInStockOrders(@RequestHeader("X-User-Id") UUID userId) {
-        return managerService.getInStockOrders(userId).stream()
+    public List<OrderResponse> getInStockOrders() {
+        return managerService.getInStockOrders().stream()
                 .map(orderMapper::toManagerInStockOrderDto)
                 .toList();
     }
 
     @GetMapping("/orders/custom")
-    public List<OrderResponse> getCustomOrders(@RequestHeader("X-User-Id") UUID userId) {
-        return managerService.getCustomOrders(userId).stream()
+    public List<OrderResponse> getCustomOrders() {
+        return managerService.getCustomOrders().stream()
                 .map(orderMapper::toManagerCustomOrderDto)
                 .toList();
     }

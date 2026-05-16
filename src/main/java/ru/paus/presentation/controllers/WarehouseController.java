@@ -1,5 +1,6 @@
 package ru.paus.presentation.controllers;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import ru.paus.application.services.WarehouseService;
 import ru.paus.domain.car.Car;
@@ -9,10 +10,10 @@ import ru.paus.presentation.dto.WarehouseDTO;
 import ru.paus.presentation.dto.WarehouseDTO.*;
 import ru.paus.presentation.mappers.CarMapper;
 
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/warehouse")
+@PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
 public class WarehouseController {
 
     private final WarehouseService warehouseService;
@@ -24,14 +25,14 @@ public class WarehouseController {
     }
 
     @PostMapping("/cars")
-    public CarDTO.Response storeCar(@RequestHeader("X-User-Id") UUID userId, @RequestBody CreateCarRequest request) {
-        Car car = warehouseService.storeCar(userId, request.brand(), request.model(), request.price());
+    public CarDTO.Response storeCar(@RequestBody CreateCarRequest request) {
+        Car car = warehouseService.storeCar(request.brand(), request.model(), request.price());
         return mapper.toCarDto(car);
     }
 
     @PostMapping("/details")
-    public WarehouseDTO.DetailResponse addDetail(@RequestHeader("X-User-Id") UUID userId, @RequestBody CreateDetailRequest request) {
-        Detail detail = warehouseService.addDetailToWarehouse(userId, new Detail(request.category(), request.name()));
+    public WarehouseDTO.DetailResponse addDetail(@RequestBody CreateDetailRequest request) {
+        Detail detail = warehouseService.addDetailToWarehouse(new Detail(request.category(), request.name()));
         return mapper.toDetailDto(detail);
     }
 }
