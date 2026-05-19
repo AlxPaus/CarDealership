@@ -86,6 +86,7 @@ services:
     container_name: storage-service
     ports:
       - "8082:8082"
+      - "9090:9090"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-storage:5432/storage_db
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9094
