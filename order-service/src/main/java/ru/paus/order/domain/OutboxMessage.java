@@ -15,6 +15,8 @@ public class OutboxMessage {
     @Id
     private UUID id = UUID.randomUUID();
 
+    private String traceId;
+
     @Column(nullable = false)
     private String payload;
 
