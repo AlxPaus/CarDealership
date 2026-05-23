@@ -1,6 +1,40 @@
 version: '3.8'
 
 services:
+
+  otel-collector:
+    image: otel/opentelemetry-collector:latest
+    command: [ "--config=/etc/otel-collector-config.yaml" ]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4318:4318" # OTLP HTTP receiver
+      - "4317:4317" # OTLP gRPC receiver
+
+  tempo:
+    image: grafana/tempo:latest
+    command: [ "-config.file=/etc/tempo.yaml" ]
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml
+    ports:
+      - "3200:3200"
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9091:9090"
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    ports:
+      - "3000:3000"
+    depends_on:
+      - tempo
+      - prometheus
   postgres-order:
     image: postgres:15-alpine
     container_name: postgres-order
@@ -86,6 +120,7 @@ services:
     container_name: storage-service
     ports:
       - "8082:8082"
+      - "9090:9090"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-storage:5432/storage_db
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9094
@@ -95,5 +130,7 @@ services:
       - postgres-storage
       - kafka
       - keycloak
+
 volumes:
   keycloak_data:
+
